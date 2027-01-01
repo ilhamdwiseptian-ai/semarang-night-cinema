@@ -1,5 +1,5 @@
 import React from 'react';
-import {Composition,registerRoot,staticFile,useCurrentFrame,interpolate,Easing} from 'remotion';
+import {Audio,Composition,registerRoot,staticFile,useCurrentFrame,interpolate,Easing} from 'remotion';
 import {DURATION_SECONDS,sampleCamera} from './world/path';
 const W=1920,H=1080,FPS=30,FRAMES=DURATION_SECONDS*FPS;
 const Film:React.FC=()=>{
@@ -8,6 +8,7 @@ const Film:React.FC=()=>{
  const dx=-p.x*.075+Math.sin(sec*.18)*22,dy=p.z*.075+Math.cos(sec*.15)*18;
  const fade=interpolate(frame,[0,24,FRAMES-30,FRAMES-1],[0,1,1,0],{extrapolateRight:'clamp'});
  return <div style={{width:W,height:H,overflow:'hidden',background:'#030711',position:'relative',fontFamily:'Arial,sans-serif'}}>
+  <Audio src={staticFile('audio/semarang-soundtrack.mp3')} volume={0.9}/>
   <img src={staticFile('city/city-preview.png')} style={{position:'absolute',width:W*1.55,height:H*1.55,left:'50%',top:'50%',objectFit:'cover',transform:'translate(-50%,-50%) scale('+zoom+') translate('+dx+'px,'+dy+'px)',filter:'brightness(1.08) contrast(1.16) saturate(.9)'}}/>
   <div style={{position:'absolute',inset:0,background:'linear-gradient(180deg,rgba(1,5,12,.78),transparent 24%,transparent 68%,rgba(1,5,12,.9))'}}/>
   <div style={{position:'absolute',left:90,top:66,color:'#e8edf7',letterSpacing:9,fontSize:24,fontWeight:700}}>SEMARANG / AFTER DARK</div>
