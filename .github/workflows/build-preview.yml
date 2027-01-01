@@ -9,7 +9,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: npm install
       - name: Render actual 3D city preview with Blender
-        run: blender --background --python tools/render_blender_city.py -- --duration 8 --width 960 --height 540 --fps 24
+        run: blender --background --python tools/render_blender_city.py -- --duration 4 --width 640 --height 360 --fps 12
       - name: Add narration and music to 3D preview
         run: ffmpeg -y -i semarang-3d-preview.mp4 -i public/audio/semarang-soundtrack.mp3 -t 8 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest semarang-3d-preview-with-audio.mp4
       - name: Render 2D fallback preview
