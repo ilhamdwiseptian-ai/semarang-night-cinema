@@ -1,11 +1,18 @@
-import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {Composition,continueRender,delayRender,registerRoot,staticFile,useCurrentFrame} from 'remotion';
-import * as THREE from 'three';
+import React from 'react';
+import {Composition,registerRoot,staticFile,useCurrentFrame} from 'remotion';
 import {DURATION_SECONDS,sampleCamera} from './world/path';
 const W=1920,H=1080,FPS=30,FRAMES=DURATION_SECONDS*FPS;
-type Building={p:[number,number][];t:number};type City={buildings:Building[]};
-const vertex=`varying vec3 vP; varying vec3 vN; void main(){vP=position;vN=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const fragment=`varying vec3 vP; varying vec3 vN; float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);} void main(){float light=.5+.5*dot(normalize(vN),normalize(vec3(-.6,.5,.35)));vec3 c=vec3(.012,.017,.034)*(.35+1.3*light);if(abs(vN.y)<.5){float u=abs(vN.x)>abs(vN.z)?vP.z:vP.x;vec2 q=vec2(u/2.8,vP.y/3.4),f=fract(q),cell=floor(q);float win=step(.28,f.x)*step(f.x,.72)*step(.3,f.y)*step(f.y,.75);float on=step(.56,hash(cell+floor(vP.xz/40.)));c+=win*on*vec3(1.0,.48,.16);}float fog=1.-exp(-distance(cameraPosition,vP)*.0013);gl_FragColor=vec4(mix(c,vec3(.004,.006,.014),fog),1.);\n#include <colorspace_fragment>}`;
-function createWorld(canvas:HTMLCanvasElement,city:City){const renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(W,H,false);const scene=new THREE.Scene();scene.background=new THREE.Color(0x050812);const material=new THREE.MeshStandardMaterial({color:0x111827,roughness:.9});for(const g of city.buildings){if(!g.p||g.p.length<3)continue;const shape=new THREE.Shape(g.p.map(([x,z])=>new THREE.Vector2(x,-z)));const geo=new THREE.ExtrudeGeometry(shape,{depth:g.t,bevelEnabled:false});geo.rotateX(-Math.PI/2);scene.add(new THREE.Mesh(geo,material));}const ground=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x080b12}));ground.position.y=-.2;scene.add(ground);scene.add(new THREE.AmbientLight(0x9aaacc,1.4));const camera=new THREE.PerspectiveCamera(52,W/H,1,6000);return(frame:number)=>{const p=sampleCamera(frame/FPS);camera.position.set(p.x,p.y,p.z);camera.lookAt(p.tx,p.ty,p.tz);renderer.render(scene,camera);};}
-const Film:React.FC=()=>{const frame=useCurrentFrame(),canvas=useRef<HTMLCanvasElement>(null);const [handle]=useState(()=>delayRender('Memuat data kota Semarang'));const [draw,setDraw]=useState<((n:number)=>void)|null>(null);useEffect(()=>{fetch(staticFile('city/city.json')).then(r=>{if(!r.ok)throw new Error('Data kota belum tersedia. Jalankan tools/build_city.py.');return r.json();}).then(data=>{setDraw(()=>createWorld(canvas.current!,data));}).catch(e=>{console.error(e);continueRender(handle);});},[]);useLayoutEffect(()=>{if(draw){draw(frame);if(frame===0)continueRender(handle);}},[draw,frame,handle]);return <canvas ref={canvas} width={W} height={H} style={{width:W,height:H}}/>;};
+const Film:React.FC=()=>{
+ const frame=useCurrentFrame(),sec=frame/FPS,p=sampleCamera(sec);
+ const zoom=1.05+Math.min(sec/64,.8);
+ const dx=-p.x*.035,dy=p.z*.035;
+ return <div style={{width:W,height:H,overflow:'hidden',background:'#050912',position:'relative',fontFamily:'Arial,sans-serif'}}>
+  <img src={staticFile('city/city-preview.png')} style={{position:'absolute',width:W*1.8,height:W*1.8,left:'50%',top:'50%',objectFit:'cover',transform:'translate(-50%,-50%) scale('+zoom+') translate('+dx+'px,'+dy+'px)',filter:'brightness(.9) contrast(1.18) saturate(.75)'}}/>
+  <div style={{position:'absolute',inset:0,background:'linear-gradient(180deg,rgba(1,5,12,.68),transparent 28%,transparent 68%,rgba(1,5,12,.82))'}}/>
+  <div style={{position:'absolute',left:90,top:70,color:'#e8edf7',letterSpacing:8,fontSize:25,fontWeight:700}}>SEMARANG / AFTER DARK</div>
+  <div style={{position:'absolute',left:90,bottom:100,color:'#fff',fontSize:62,fontWeight:800,letterSpacing:3,textShadow:'0 3px 18px #000'}}>{p.label}</div>
+  <div style={{position:'absolute',right:90,bottom:105,color:'#a9b9d2',fontSize:20,letterSpacing:4}}>FIELD RECORDING  /  2027</div>
+  <div style={{position:'absolute',left:90,right:90,bottom:65,height:2,background:'rgba(255,255,255,.25)'}}><div style={{height:2,width:(frame/FRAMES*100)+'%',background:'#e6a45c'}}/></div>
+ </div>;
+};
 registerRoot(()=> <Composition id="SemarangNightCinema" component={Film} durationInFrames={FRAMES} fps={FPS} width={W} height={H}/>);
