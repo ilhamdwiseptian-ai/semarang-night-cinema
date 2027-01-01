@@ -25,7 +25,7 @@ jobs:
       - name: Install render and audio tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg blender
           python -m pip install Pillow edge-tts
       - name: Generate city image
         run: python tools/render_city_image.py
@@ -33,7 +33,11 @@ jobs:
         run: python tools/create_audio.py
       - name: Install dependencies
         run: npm install
-      - name: Render preview
+      - name: Render actual 3D city preview with Blender
+        run: blender --background --python tools/render_blender_city.py -- --duration 8 --width 960 --height 540 --fps 24
+      - name: Add narration and music to 3D preview
+        run: ffmpeg -y -i semarang-3d-preview.mp4 -i public/audio/semarang-soundtrack.mp3 -t 8 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest semarang-3d-preview-with-audio.mp4
+      - name: Render 2D fallback preview
         run: npm run render:preview
       - name: Render full 64-second film
         run: npm run render
@@ -41,6 +45,8 @@ jobs:
         with:
           name: semarang-night-cinema-production
           path: |
+            semarang-3d-preview.mp4
+            semarang-3d-preview-with-audio.mp4
             semarang-night-cinema.mp4
             semarang-preview.mp4
             public/city/report.json
