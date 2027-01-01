@@ -22,6 +22,10 @@ jobs:
         run: python tools/build_city.py
       - name: Validate city data
         run: npm run map:validate
+      - name: Install Python image library
+        run: python -m pip install Pillow
+      - name: Generate city image
+        run: python tools/render_city_image.py
       - name: Install dependencies
         run: npm install
       - name: Render preview
