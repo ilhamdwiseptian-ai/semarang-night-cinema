@@ -1,0 +1,36 @@
+name: Build Semarang 3D Preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, feature/semarang-3d-cinema]
+    paths: ['tools/**','src/**','package.json','.github/workflows/build-preview.yml']
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - name: Download Semarang map
+        run: python tools/download_map.py
+      - name: Build city data
+        run: python tools/build_city.py
+      - name: Validate city data
+        run: npm run map:validate
+      - name: Install dependencies
+        run: npm install
+      - name: Render preview
+        run: npm run render:preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: semarang-night-cinema-preview
+          path: |
+            semarang-preview.mp4
+            public/city/report.json
+          if-no-files-found: error
+          retention-days: 7
