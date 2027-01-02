@@ -62,11 +62,14 @@ def look(obj,target):obj.rotation_euler=(Vector(target)-obj.location).to_track_q
 keys=[(0,(-1500,-1400,1050),(0,0,0)),(.25,(-650,-450,560),(0,0,0)),(.55,(250,350,390),(200,150,0)),(.8,(950,700,560),(250,200,0)),(1,(1500,1200,950),(0,0,0))]
 for t,pos,target in keys:
  cam.location=pos;look(cam,target);frame=int(t*duration*fps)+1;cam.keyframe_insert(data_path='location',frame=frame);cam.keyframe_insert(data_path='rotation_euler',frame=frame)
-if cam.animation_data:
- for fc in cam.animation_data.action.fcurves:
-  for k in fc.keyframe_points:k.interpolation='BEZIER'
 scene=bpy.context.scene;scene.render.engine='BLENDER_EEVEE';scene.eevee.taa_render_samples=4;scene.render.resolution_x=width;scene.render.resolution_y=height;scene.render.fps=fps;scene.frame_end=int(duration*fps)
 scene.render.image_settings.file_format='FFMPEG';scene.render.ffmpeg.format='MPEG4';scene.render.ffmpeg.codec='H264';scene.render.ffmpeg.constant_rate_factor='MEDIUM';scene.render.filepath=str(ROOT/'semarang-3d-preview.mp4')
 scene.view_settings.view_transform='Standard';scene.view_settings.look='Medium High Contrast'
+scene.frame_set(1)
+scene.render.filepath=str(ROOT/'semarang-3d-preview.mp4')
 bpy.ops.render.render(animation=True)
+output=ROOT/'semarang-3d-preview.mp4'
+if not output.exists() or output.stat().st_size<10000:
+ raise RuntimeError(f'Blender did not create a valid MP4 at {output}')
+print('Verified Blender MP4:',output,output.stat().st_size,'bytes')
 print('3D preview rendered; source building records:',len(raw),'batched windows:',len(wf))
