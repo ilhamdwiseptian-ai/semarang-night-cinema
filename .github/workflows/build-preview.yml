@@ -36,7 +36,7 @@ jobs:
       - name: Render actual 3D city preview with Blender
         run: blender --background --python tools/render_blender_city.py -- --duration 4 --width 640 --height 360 --fps 12
       - name: Add narration and music to 3D preview
-        run: ffmpeg -y -i semarang-3d-preview.mp4 -i public/audio/semarang-soundtrack.mp3 -t 8 -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest semarang-3d-preview-with-audio.mp4
+        run: ffmpeg -y -framerate 12 -i semarang-3d-frames/frame_%04d.png -i public/audio/semarang-soundtrack.mp3 -t 4 -map 0:v:0 -map 1:a:0 -c:v libx264 -pix_fmt yuv420p -preset ultrafast -crf 25 -c:a aac -b:a 160k -shortest semarang-3d-preview-with-audio.mp4
       - name: Render 2D fallback preview
         run: npm run render:preview
       - name: Render full 64-second film
