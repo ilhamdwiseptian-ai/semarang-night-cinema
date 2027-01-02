@@ -24,7 +24,7 @@ for r in city.get('roads',[]):
  for p,(x,y) in zip(s.points,pts):p.co=(x,y,.03,1)
 roads=bpy.data.objects.new('Road network',curve);bpy.context.collection.objects.link(roads);roads.data.materials.append(roadmat)
 # Keep central 5,000 buildings, sorted by distance from the city origin.
-raw=city.get('buildings',[]);raw=sorted(raw,key=lambda b:sum(v[0]**2+v[1]**2 for v in b.get('p',[]) )/max(1,len(b.get('p',[]))))[:5000]
+raw=city.get('buildings',[]);raw=sorted(raw,key=lambda b:sum(v[0]**2+v[1]**2 for v in b.get('p',[]) )/max(1,len(b.get('p',[]))))[:600]
 # Build all extruded footprints into one mesh and all window panels into another.
 verts=[];faces=[];face_mats=[];wv=[];wf=[]
 for bi,b in enumerate(raw):
@@ -41,7 +41,7 @@ for bi,b in enumerate(raw):
   nx,ny=dy/max(length,.01),-dx/max(length,.01);cols=min(5,max(1,int(length/10)));rows=min(4,max(1,int(h/8)))
   for row in range(rows):
    for col in range(cols):
-    if random.random()>.16:continue
+    if random.random()>.07:continue
     cx=ax+dx*(col+.5)/cols+nx*.12;cy=ay+dy*(col+.5)/cols+ny*.12;z=(row+.55)*h/rows
     ux,uy=dx/length,dy/length;ww=max(.6,length/cols*.2);hh=max(.7,h/rows*.2);q=len(wv)
     wv.extend([(cx-ux*ww/2,cy-uy*ww/2,z-hh/2),(cx+ux*ww/2,cy+uy*ww/2,z-hh/2),(cx+ux*ww/2,cy+uy*ww/2,z+hh/2),(cx-ux*ww/2,cy-uy*ww/2,z+hh/2)])
@@ -62,7 +62,7 @@ def look(obj,target):obj.rotation_euler=(Vector(target)-obj.location).to_track_q
 keys=[(0,(-1500,-1400,1050),(0,0,0)),(.25,(-650,-450,560),(0,0,0)),(.55,(250,350,390),(200,150,0)),(.8,(950,700,560),(250,200,0)),(1,(1500,1200,950),(0,0,0))]
 for t,pos,target in keys:
  cam.location=pos;look(cam,target);frame=int(t*duration*fps)+1;cam.keyframe_insert(data_path='location',frame=frame);cam.keyframe_insert(data_path='rotation_euler',frame=frame)
-scene=bpy.context.scene;scene.render.engine='BLENDER_EEVEE';scene.eevee.taa_render_samples=4;scene.render.resolution_x=width;scene.render.resolution_y=height;scene.render.fps=fps;scene.frame_end=int(duration*fps)
+scene=bpy.context.scene;scene.render.engine='BLENDER_WORKBENCH';scene.display.shading.light='STUDIO';scene.display.shading.color_type='MATERIAL';scene.display.shading.show_shadows=True;scene.display.shading.show_cavity=True;scene.display.shading.cavity_type='BOTH';scene.render.threads_mode='FIXED';scene.render.threads=1;scene.render.resolution_x=width;scene.render.resolution_y=height;scene.render.fps=fps;scene.frame_end=int(duration*fps)
 frames_dir=ROOT/'semarang-3d-frames';frames_dir.mkdir(parents=True,exist_ok=True);scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB';scene.render.filepath=str(frames_dir/'frame_')
 scene.view_settings.view_transform='Standard';scene.view_settings.look='Medium High Contrast'
 scene.frame_set(1)
