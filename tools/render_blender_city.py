@@ -63,13 +63,13 @@ keys=[(0,(-1500,-1400,1050),(0,0,0)),(.25,(-650,-450,560),(0,0,0)),(.55,(250,350
 for t,pos,target in keys:
  cam.location=pos;look(cam,target);frame=int(t*duration*fps)+1;cam.keyframe_insert(data_path='location',frame=frame);cam.keyframe_insert(data_path='rotation_euler',frame=frame)
 scene=bpy.context.scene;scene.render.engine='BLENDER_EEVEE';scene.eevee.taa_render_samples=4;scene.render.resolution_x=width;scene.render.resolution_y=height;scene.render.fps=fps;scene.frame_end=int(duration*fps)
-scene.render.image_settings.file_format='FFMPEG';scene.render.ffmpeg.format='MPEG4';scene.render.ffmpeg.codec='H264';scene.render.ffmpeg.constant_rate_factor='MEDIUM';scene.render.filepath=str(ROOT/'semarang-3d-preview.mp4')
+frames_dir=ROOT/'semarang-3d-frames';frames_dir.mkdir(parents=True,exist_ok=True);scene.render.image_settings.file_format='PNG';scene.render.image_settings.color_mode='RGB';scene.render.filepath=str(frames_dir/'frame_')
 scene.view_settings.view_transform='Standard';scene.view_settings.look='Medium High Contrast'
 scene.frame_set(1)
-scene.render.filepath=str(ROOT/'semarang-3d-preview.mp4')
+scene.render.filepath=str(frames_dir/'frame_')
 bpy.ops.render.render(animation=True)
-output=ROOT/'semarang-3d-preview.mp4'
-if not output.exists() or output.stat().st_size<10000:
- raise RuntimeError(f'Blender did not create a valid MP4 at {output}')
-print('Verified Blender MP4:',output,output.stat().st_size,'bytes')
+output=frames_dir/'frame_0001.png'
+if not output.exists() or output.stat().st_size<1000:
+ raise RuntimeError(f'Blender did not create a valid first frame at {output}')
+print('Verified Blender PNG sequence:',frames_dir, 'first frame bytes:',output.stat().st_size)
 print('3D preview rendered; source building records:',len(raw),'batched windows:',len(wf))
